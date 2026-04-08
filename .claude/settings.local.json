@@ -17,7 +17,9 @@
       "Bash(cmd /c \"dir C:\\\\AAA\\\\Personal\\\\Clg\\\\rsai1\\\\venv\\\\\" 2>&1)",
       "Bash(cmd /c \"dir C:\\\\AAA\\\\Personal\\\\Clg\\\\rsai1\\\\venv\")",
       "Bash(cmd /c \"dir C:\\\\AAA\\\\Personal\\\\Clg\\\\rsai1\")",
-      "Bash(python -c \"import os; items = os.listdir\\('C:/AAA/Personal/Clg/rsai1/venv'\\); print\\('\\\\n'.join\\(items\\)\\)\")"
+      "Bash(python -c \"import os; items = os.listdir\\('C:/AAA/Personal/Clg/rsai1/venv'\\); print\\('\\\\n'.join\\(items\\)\\)\")",
+      "Bash(python -c ':*)",
+      "Bash(cmd /c \"C:\\\\AAA\\\\Personal\\\\Clg\\\\rsai1\\\\venv\\\\Scripts\\\\pip.exe install --upgrade pip 2>&1\")"
     ]
   }
 }
