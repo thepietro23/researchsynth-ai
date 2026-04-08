@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  # ── Backend API ──────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: researchsynth-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - GROQ_API_KEY=${GROQ_API_KEY}
+      - GROQ_MODEL=${GROQ_MODEL:-llama-3.1-8b-instant}
+      - CHROMA_PERSIST_DIR=/app/backend/data/chromadb
+    volumes:
+      # Persist ChromaDB data across container restarts
+      - chromadb_data:/app/backend/data/chromadb
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  # ── Frontend (serve production build) ────────
+  frontend:
+    image: node:20-alpine
+    container_name: researchsynth-frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: sh -c "npm install && npm run build && npx serve -s dist -l 5173"
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  chromadb_data:
+    driver: local

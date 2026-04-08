@@ -1,0 +1,273 @@
+# 🚀 ResearchSynth AI — 4 Week Battle Plan
+## (1 hour/day × 30 days = 30 hours total)
+
+---
+
+## WEEK 1: Foundation & MCP Server (Days 1-7, ~7 hours)
+
+### Day 1 — Project Setup + Concepts (1 hr)
+- [ ] Learn: What is MCP? What is Tool Calling? What is Agentic AI?
+- [ ] Setup: Python env, folder structure, Git repo
+- [ ] Install: langchain, langgraph, fastapi, chromadb
+
+### Day 2 — MCP Server Basics (1 hr)
+- [ ] Learn: MCP protocol, how tools are exposed
+- [ ] Build: Basic MCP server skeleton with FastAPI
+- [ ] Create: First tool — `ping` (health check)
+
+### Day 3 — arXiv Search Tool (1 hr)
+- [ ] Learn: arXiv API, how papers are structured
+- [ ] Build: `search_arxiv` tool — takes query, returns top papers
+- [ ] Test: Search "transformer architecture" → get results
+
+### Day 4 — Paper Fetcher Tool (1 hr)
+- [ ] Build: `fetch_paper` tool — takes arXiv ID, extracts abstract + metadata
+- [ ] Build: `extract_sections` tool — basic text extraction from paper
+- [ ] Test: Fetch a real paper and see extracted content
+
+### Day 5 — RAG Foundation (1 hr)
+- [ ] Learn: What is RAG? Embeddings? Vector DB?
+- [ ] Setup: ChromaDB locally
+- [ ] Build: Embedding pipeline using sentence-transformers (free, local)
+
+### Day 6 — RAG Pipeline Complete (1 hr)
+- [ ] Build: Store paper chunks in ChromaDB
+- [ ] Build: `query_knowledge_base` tool — semantic search over stored papers
+- [ ] Test: Store 3 papers → ask a question → get relevant chunks
+
+### Day 7 — Week 1 Review + MCP Server Complete (1 hr)
+- [ ] Connect all tools under MCP server
+- [ ] Test all tools independently
+- [ ] Document what you built (for dissertation)
+
+**✅ Week 1 Deliverable:** Working MCP server with 4-5 tools + RAG pipeline
+
+---
+
+## WEEK 2: Multi-Agent System with LangGraph (Days 8-14, ~7 hours)
+
+### Day 8 — LangGraph Fundamentals (1 hr)
+- [ ] Learn: What is LangGraph? State machines? Nodes & Edges?
+- [ ] Build: Simple 2-node graph (input → LLM → output)
+- [ ] Understand: How agents "think" and "decide"
+
+### Day 9 — Search Agent (1 hr)
+- [ ] Build: Search Agent node — uses `search_arxiv` tool
+- [ ] Logic: Takes user topic → formulates search queries → fetches papers
+- [ ] Handles: Multiple search strategies (broad → narrow)
+
+### Day 10 — Reader Agent (1 hr)
+- [ ] Build: Reader Agent node — reads papers, creates summaries
+- [ ] Uses: RAG pipeline to store and retrieve paper content
+- [ ] Output: Structured summary of each paper
+
+### Day 11 — Gap Analysis Agent (1 hr)
+- [ ] Build: Analyst Agent — compares papers, finds contradictions & gaps
+- [ ] Logic: Cross-references findings across papers
+- [ ] Output: List of identified gaps + research opportunities
+
+### Day 12 — Experiment Designer + Code Gen Agent (1 hr)
+- [ ] Build: Experiment Agent — designs experiment based on gaps
+- [ ] Build: Code Gen Agent — generates Python ML code for experiment
+- [ ] Output: Experiment plan + runnable code
+
+### Day 13 — Writer Agent (1 hr)
+- [ ] Build: Writer Agent — takes all outputs → generates structured draft
+- [ ] Sections: Abstract, Introduction, Literature Review, Gaps, Proposed Method
+- [ ] Includes: Proper citations from analyzed papers
+
+### Day 14 — Orchestrator + Critic Agent (1 hr)
+- [ ] Build: Meta-Orchestrator — connects all agents in LangGraph
+- [ ] Build: Critic Agent — self-evaluation loop (reviews output quality)
+- [ ] Test: Full pipeline end-to-end with one topic
+
+**✅ Week 2 Deliverable:** Complete multi-agent pipeline working in terminal
+
+---
+
+## WEEK 3: Frontend + Explain Mode (Days 15-21, ~7 hours)
+
+### Day 15 — React Project Setup (1 hr)
+- [ ] Setup: React + Tailwind + project structure
+- [ ] Design: UI wireframe (input page, results dashboard, explain panel)
+- [ ] Build: Basic layout + routing
+
+### Day 16 — Topic Input & Search UI (1 hr)
+- [ ] Build: Topic input form with suggestions
+- [ ] Build: "Start Research" button → triggers backend
+- [ ] Show: Loading states with agent status updates
+
+### Day 17 — Results Dashboard (1 hr)
+- [ ] Build: Papers found section (cards with title, abstract, relevance)
+- [ ] Build: Summary section (literature review display)
+- [ ] Build: Gaps section (highlighted research gaps)
+
+### Day 18 — Experiment & Code Display (1 hr)
+- [ ] Build: Experiment plan display (step-by-step)
+- [ ] Build: Code viewer with syntax highlighting
+- [ ] Build: Draft paper viewer (section-by-section)
+
+### Day 19 — "Explain Mode" ⭐ (1 hr)
+- [ ] Build: Side panel that shows WHAT the AI is doing and WHY
+- [ ] Each agent step shows: "I'm now searching arXiv because..."
+- [ ] Educational tooltips: "RAG means...", "This gap was found because..."
+- [ ] This is your DIFFERENTIATOR — this makes it a learning platform
+
+### Day 20 — Backend API + Frontend Integration (1 hr)
+- [ ] Build: FastAPI endpoints connecting frontend to agent pipeline
+- [ ] WebSocket/SSE: Real-time agent status updates to frontend
+- [ ] Test: Full flow from UI → backend → agents → UI
+
+### Day 21 — UI Polish + Error Handling (1 hr)
+- [ ] Polish: Animations, transitions, responsive design
+- [ ] Error: Handle API failures, empty results, timeouts gracefully
+- [ ] Test: Multiple topics end-to-end
+
+**✅ Week 3 Deliverable:** Full working web application with Explain Mode
+
+---
+
+## WEEK 4: Testing, Deployment, Documentation & Dissertation (Days 22-30, ~9 hours)
+
+### Day 22 — End-to-End Testing (1 hr)
+- [ ] Test with 5 different research topics
+- [ ] Fix bugs, improve prompts, handle edge cases
+- [ ] Performance: Measure response times
+
+### Day 23 — Evaluation Metrics (1 hr)
+- [ ] Define: How to measure quality (summary accuracy, gap relevance)
+- [ ] Build: Simple evaluation framework
+- [ ] Generate: Results table for dissertation
+
+### Day 24 — Free Deployment - Backend (1 hr)
+- [ ] Deploy: Backend on Railway/Render (free tier)
+- [ ] Setup: Environment variables, API keys
+- [ ] Test: Backend accessible from internet
+
+### Day 25 — Free Deployment - Frontend (1 hr)
+- [ ] Deploy: Frontend on Vercel (free)
+- [ ] Connect: Frontend → deployed backend
+- [ ] Test: Full application live on internet
+
+### Day 26 — Demo Preparation (1 hr)
+- [ ] Prepare: 3 demo scenarios for professor
+- [ ] Create: Screen recording / walkthrough
+- [ ] Practice: Demo flow (what to show, what to explain)
+
+### Day 27 — Dissertation: Chapters 1-3 (1 hr)
+- [ ] Write: Introduction (problem statement, motivation)
+- [ ] Write: Literature Review (existing tools, gaps in current solutions)
+- [ ] Write: Methodology (system architecture, agent design, MCP)
+
+### Day 28 — Dissertation: Chapters 4-5 (1 hr)
+- [ ] Write: Implementation (tech stack, code walkthrough, screenshots)
+- [ ] Write: Results & Evaluation (metrics, comparison, examples)
+
+### Day 29 — Dissertation: Chapter 6 + Polishing (1 hr)
+- [ ] Write: Conclusion & Future Work
+- [ ] Add: Diagrams (architecture, flowcharts, agent workflow)
+- [ ] Format: References, table of contents, abstract
+
+### Day 30 — Final Review & Submission (1 hr)
+- [ ] Final test of deployed application
+- [ ] Review dissertation one last time
+- [ ] Prepare: Presentation slides (if needed)
+- [ ] 🎉 DONE!
+
+**✅ Week 4 Deliverable:** Deployed app + complete dissertation + demo ready
+
+---
+
+## 📂 PROJECT STRUCTURE (What we'll build)
+
+```
+researchsynth-ai/
+├── backend/
+│   ├── mcp_server/
+│   │   ├── server.py              # MCP server main
+│   │   ├── tools/
+│   │   │   ├── arxiv_search.py    # arXiv search tool
+│   │   │   ├── paper_fetcher.py   # Paper fetch + extract
+│   │   │   ├── knowledge_base.py  # RAG query tool
+│   │   │   └── code_executor.py   # Code gen tool
+│   │   └── schemas.py             # Tool schemas
+│   ├── agents/
+│   │   ├── orchestrator.py        # Meta-agent (LangGraph)
+│   │   ├── search_agent.py        # Paper search agent
+│   │   ├── reader_agent.py        # Paper reading + summarization
+│   │   ├── analyst_agent.py       # Gap analysis agent
+│   │   ├── experiment_agent.py    # Experiment design agent
+│   │   ├── codegen_agent.py       # Code generation agent
+│   │   ├── writer_agent.py        # Paper draft writer
+│   │   └── critic_agent.py        # Self-evaluation agent
+│   ├── rag/
+│   │   ├── embeddings.py          # Embedding pipeline
+│   │   ├── vector_store.py        # ChromaDB operations
+│   │   └── chunking.py            # Text chunking logic
+│   ├── api/
+│   │   ├── main.py                # FastAPI app
+│   │   ├── routes.py              # API endpoints
+│   │   └── websocket.py           # Real-time updates
+│   ├── config.py                  # Configuration
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── TopicInput.jsx
+│   │   │   ├── AgentStatus.jsx
+│   │   │   ├── PaperCards.jsx
+│   │   │   ├── SummaryView.jsx
+│   │   │   ├── GapAnalysis.jsx
+│   │   │   ├── ExperimentPlan.jsx
+│   │   │   ├── CodeViewer.jsx
+│   │   │   ├── DraftPaper.jsx
+│   │   │   └── ExplainPanel.jsx   # ⭐ The learning feature
+│   │   ├── pages/
+│   │   │   ├── Home.jsx
+│   │   │   ├── Research.jsx
+│   │   │   └── Results.jsx
+│   │   ├── hooks/
+│   │   │   └── useWebSocket.js
+│   │   └── App.jsx
+│   ├── tailwind.config.js
+│   └── package.json
+├── docs/
+│   ├── architecture.md
+│   └── dissertation/
+└── README.md
+```
+
+---
+
+## 🛠 TECH STACK
+
+| Component | Technology | Why |
+|-----------|-----------|-----|
+| LLM | Groq API (Llama 3.1 70B) | Free, fast, powerful |
+| Embeddings | sentence-transformers (local) | Free, no API limits |
+| Vector DB | ChromaDB | Free, local, easy |
+| Agent Framework | LangGraph | Industry standard for multi-agent |
+| MCP Server | FastAPI + custom MCP | Clean, fast, production-grade |
+| Backend API | FastAPI | Async, fast, modern |
+| Frontend | React + Tailwind CSS | Clean, responsive |
+| Paper Source | arXiv API | Free, reliable, huge database |
+| Deployment | Vercel (FE) + Railway (BE) | Free tier available |
+
+---
+
+## 🎯 DISSERTATION BUZZWORDS COVERED
+
+- ✅ Large Language Models (LLM)
+- ✅ Retrieval Augmented Generation (RAG)
+- ✅ Multi-Agent Systems
+- ✅ Agentic AI
+- ✅ Model Context Protocol (MCP)
+- ✅ Tool Calling / Function Calling
+- ✅ Autonomous AI Systems
+- ✅ Self-Evaluation / Reflection Loops
+- ✅ Knowledge Graphs (via citation networks)
+- ✅ Generative AI
+- ✅ Human-AI Collaboration (Explain Mode)
+
+
+uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
