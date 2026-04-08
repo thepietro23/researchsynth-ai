@@ -78,7 +78,7 @@ def search_node(state: ResearchState) -> dict:
     # Limit to top 5 papers
     papers = all_papers[:5]
     
-    log = f"🔍 Search Agent: Generated {len(queries)} queries, found {len(papers)} unique papers"
+    log = f"[Search] Generated {len(queries)} queries, found {len(papers)} unique papers"
     
     return {
         "papers": papers,

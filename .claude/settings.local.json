@@ -4,7 +4,11 @@
       "Bash(find /c/AAA/Personal/Clg/rsai1/frontend/src/components -name \"*.jsx\" -exec wc -l {} +)",
       "Bash(python -m venv venv)",
       "Bash(venv/Scripts/pip install:*)",
-      "Bash(venv/Scripts/pip list:*)"
+      "Bash(venv/Scripts/pip list:*)",
+      "Bash(../venv/Scripts/python -c ':*)",
+      "Bash(rm -rf \"C:/AAA/Personal/Clg/rsai1/backend/data/models\")",
+      "Bash(find \"C:/AAA/Personal/Clg/rsai1/backend/data/models/all-MiniLM-L6-v2\" -type f -exec ls -lh {} \\\\;)",
+      "WebFetch(domain:dribbble.com)"
     ]
   }
 }

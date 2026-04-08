@@ -277,7 +277,7 @@ async def research_stream_generator(topic: str, question: str = None):
 async def root():
     return {
         "name": "ResearchSynth AI",
-        "version": "1.0.0",
+        "version": "1.2.0",
         "status": "running",
         "endpoints": ["/research/stream", "/research/run", "/search", "/ask", "/stats"]
     }

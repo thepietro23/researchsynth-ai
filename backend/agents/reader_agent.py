@@ -76,7 +76,7 @@ def reader_node(state: ResearchState) -> dict:
             "summaries": [],
             "literature_review": "No papers available to review.",
             "current_agent": "reader",
-            "agent_logs": ["📖 Reader Agent: No papers to read"]
+            "agent_logs": ["[Reader] No papers to read"]
         }
     
     # Step 1: Store papers in RAG knowledge base
@@ -114,7 +114,7 @@ def reader_node(state: ResearchState) -> dict:
         "summaries_text": summaries_text
     })
     
-    log = f"📖 Reader Agent: Summarized {len(papers)} papers, generated literature review"
+    log = f"[Reader] Summarized {len(papers)} papers, generated literature review"
     
     return {
         "summaries": summaries,

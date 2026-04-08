@@ -89,7 +89,7 @@ def critic_node(state: ResearchState) -> dict:
             "review_score": 0,
             "needs_revision": False,
             "current_agent": "critic",
-            "agent_logs": ["🎯 Critic Agent: No draft available"]
+            "agent_logs": ["[Critic] No draft available"]
         }
     
     chain = critic_prompt | llm
@@ -128,7 +128,7 @@ def critic_node(state: ResearchState) -> dict:
     # Max 2 revisions to prevent infinite loop
     needs_revision = (verdict == "revise" or score < 7) and iteration < 2
     
-    log = f"🎯 Critic Agent: Score {score}/10, Verdict: {'REVISE' if needs_revision else 'ACCEPT'}"
+    log = f"[Critic] Score {score}/10, Verdict: {'REVISE' if needs_revision else 'ACCEPT'}"
     
     return {
         "review": review_text,

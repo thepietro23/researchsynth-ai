@@ -87,7 +87,7 @@ def experiment_node(state: ResearchState) -> dict:
         return {
             "experiment_plan": "No gaps identified to design experiments for.",
             "current_agent": "experiment",
-            "agent_logs": ["🧪 Experiment Agent: No gaps to work with"]
+            "agent_logs": ["[Experiment] No gaps to work with"]
         }
     
     gaps_text = "\n".join(f"- {g}" for g in gaps)
@@ -100,7 +100,7 @@ def experiment_node(state: ResearchState) -> dict:
         "findings_text": findings_text
     })
     
-    log = f"🧪 Experiment Agent: Designed experiment based on {len(gaps)} gaps"
+    log = f"[Experiment] Designed experiment based on {len(gaps)} gaps"
     
     return {
         "experiment_plan": response.content,

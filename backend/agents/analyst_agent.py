@@ -80,7 +80,7 @@ def analyst_node(state: ResearchState) -> dict:
             "key_findings": [],
             "contradictions": [],
             "current_agent": "analyst",
-            "agent_logs": ["🔬 Analyst Agent: No summaries to analyze"]
+            "agent_logs": ["[Analyst] No summaries to analyze"]
         }
     
     # Format summaries
@@ -114,7 +114,7 @@ def analyst_node(state: ResearchState) -> dict:
         findings = []
         contradictions = []
     
-    log = f"🔬 Analyst Agent: Found {len(gaps)} gaps, {len(findings)} findings, {len(contradictions)} contradictions"
+    log = f"[Analyst] Found {len(gaps)} gaps, {len(findings)} findings, {len(contradictions)} contradictions"
     
     return {
         "gaps": gaps,

@@ -74,7 +74,7 @@ def codegen_node(state: ResearchState) -> dict:
         return {
             "generated_code": "# No experiment plan available for code generation",
             "current_agent": "codegen",
-            "agent_logs": ["💻 CodeGen Agent: No experiment plan to implement"]
+            "agent_logs": ["[CodeGen] No experiment plan to implement"]
         }
     
     chain = codegen_prompt | llm
@@ -90,7 +90,7 @@ def codegen_node(state: ResearchState) -> dict:
         code = code[:-3]
     code = code.strip()
     
-    log = f"💻 CodeGen Agent: Generated {len(code.splitlines())} lines of Python code"
+    log = f"[CodeGen] Generated {len(code.splitlines())} lines of Python code"
     
     return {
         "generated_code": code,

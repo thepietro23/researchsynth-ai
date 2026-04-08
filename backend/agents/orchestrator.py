@@ -119,15 +119,15 @@ def run_research(topic: str, specific_question: str = None) -> ResearchState:
     }
     
     print("=" * 60)
-    print(f"  🚀 ResearchSynth AI — Starting Research Pipeline")
-    print(f"  📌 Topic: {topic}")
+    print(f"  ResearchSynth AI -- Starting Research Pipeline")
+    print(f"  Topic: {topic}")
     print("=" * 60)
-    
+
     # Run the graph
     final_state = graph.invoke(initial_state)
-    
+
     print("\n" + "=" * 60)
-    print("  ✅ Research Pipeline Complete!")
+    print("  Research Pipeline Complete!")
     print("=" * 60)
     
     return final_state

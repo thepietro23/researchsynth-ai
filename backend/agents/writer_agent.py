@@ -140,7 +140,7 @@ def writer_node(state: ResearchState) -> dict:
     })
     
     iteration = state.get("iteration", 0)
-    log = f"✍️ Writer Agent: Generated draft (revision {iteration})"
+    log = f"[Writer] Generated draft (revision {iteration})"
     
     return {
         "draft_paper": response.content,

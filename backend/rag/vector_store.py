@@ -35,9 +35,14 @@ class ResearchVectorStore:
         os.makedirs(CHROMA_PERSIST_DIR, exist_ok=True)
         self.client = chromadb.PersistentClient(path=CHROMA_PERSIST_DIR)
         
+        # Use local model path to avoid re-downloading from HuggingFace
+        _base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        _local_model = os.path.join(_base, "data", "models", "all-MiniLM-L6-v2")
+        _model_name = _local_model if os.path.isdir(_local_model) else "all-MiniLM-L6-v2"
+
         # Use sentence-transformers for embeddings (FREE, local)
         self.embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
-            model_name="all-MiniLM-L6-v2"
+            model_name=_model_name
         )
         
         # Get or create collection
@@ -47,7 +52,7 @@ class ResearchVectorStore:
             metadata={"description": "ResearchSynth AI paper chunks"}
         )
         
-        print(f"📚 Vector store ready. Collection: '{collection_name}', "
+        print(f"[VectorStore] Ready. Collection: '{collection_name}', "
               f"Existing docs: {self.collection.count()}")
     
     def add_paper_chunks(self, chunks: list[dict]) -> int:
@@ -142,7 +147,7 @@ class ResearchVectorStore:
             name="research_papers",
             embedding_function=self.embedding_fn
         )
-        print("🗑️  Vector store cleared.")
+        print("[VectorStore] Cleared.")
 
 
 # === Quick test ===
