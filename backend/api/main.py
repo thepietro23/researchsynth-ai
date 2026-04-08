@@ -188,68 +188,96 @@ def build_initial_state(topic: str, question: str = None) -> ResearchState:
 # Streaming Pipeline (SSE)
 # ========================
 
+def _safe_json(obj) -> str:
+    """Serialize obj to JSON string, converting non-serializable values to str."""
+    def default(o):
+        return str(o)
+    return json.dumps(obj, default=default)
+
+
+def _sse(payload: dict) -> str:
+    return f"data: {_safe_json(payload)}\n\n"
+
+
+async def _run_agent(agent_fn, state: dict) -> dict:
+    """Run a sync agent function in a thread pool without blocking the event loop."""
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(None, agent_fn, state)
+
+
+def _merge_state(state: dict, result: dict) -> dict:
+    """
+    Merge agent result into state, accumulating agent_logs instead of replacing.
+    LangGraph handles this via Annotated reducer — we must do it manually here.
+    """
+    for k, v in result.items():
+        if k == "agent_logs":
+            state["agent_logs"] = state.get("agent_logs", []) + (v or [])
+        else:
+            state[k] = v
+    return state
+
+
 async def research_stream_generator(topic: str, question: str = None):
     """
-    Runs agents one by one and streams updates via Server-Sent Events.
-    Frontend gets real-time updates as each agent completes.
+    Runs agents one by one and streams updates via Server-Sent Events (SSE).
+    Frontend gets real-time status after each agent completes.
     """
     state = build_initial_state(topic, question)
-    
+
     agents = [
-        ("search", "🔍 Searching for papers...", search_node),
-        ("reader", "📖 Reading and summarizing papers...", reader_node),
-        ("analyst", "🔬 Analyzing gaps and findings...", analyst_node),
-        ("experiment", "🧪 Designing experiment...", experiment_node),
-        ("codegen", "💻 Generating code...", codegen_node),
-        ("writer", "✍️ Writing research draft...", writer_node),
-        ("critic", "🎯 Reviewing draft...", critic_node),
+        ("search",     "Searching for papers on arXiv...",          search_node),
+        ("reader",     "Reading and summarizing papers via RAG...",  reader_node),
+        ("analyst",    "Analyzing gaps and key findings...",         analyst_node),
+        ("experiment", "Designing a research experiment...",         experiment_node),
+        ("codegen",    "Generating Python implementation...",        codegen_node),
+        ("writer",     "Writing the research draft...",              writer_node),
+        ("critic",     "Reviewing and scoring the draft...",         critic_node),
     ]
-    
-    # Send start event
-    yield f"data: {json.dumps({'type': 'start', 'topic': topic})}\n\n"
-    
+
+    yield _sse({"type": "start", "topic": topic})
+
     for agent_name, status_msg, agent_fn in agents:
-        # Send status update
-        yield f"data: {json.dumps({'type': 'status', 'agent': agent_name, 'message': status_msg})}\n\n"
-        
-        # Run agent (in thread to not block async)
-        loop = asyncio.get_event_loop()
+        yield _sse({"type": "status", "agent": agent_name, "message": status_msg})
+
         try:
-            result = await loop.run_in_executor(None, agent_fn, state)
-            state.update(result)
-            
-            # Send agent result
-            # Serialize carefully — remove non-JSON-serializable items
-            safe_result = {}
-            for k, v in result.items():
-                try:
-                    json.dumps(v)
-                    safe_result[k] = v
-                except (TypeError, ValueError):
-                    safe_result[k] = str(v)
-            
-            yield f"data: {json.dumps({'type': 'agent_done', 'agent': agent_name, 'result': safe_result})}\n\n"
-            
+            result = await _run_agent(agent_fn, state)
+            state = _merge_state(state, result)
+
+            # Send lightweight done signal (avoid sending huge fields)
+            done_payload = {"type": "agent_done", "agent": agent_name}
+            if agent_name == "search":
+                done_payload["paper_count"] = len(state.get("papers", []))
+            elif agent_name == "critic":
+                done_payload["score"] = state.get("review_score", 0)
+                done_payload["needs_revision"] = state.get("needs_revision", False)
+
+            yield _sse(done_payload)
+
         except Exception as e:
-            yield f"data: {json.dumps({'type': 'error', 'agent': agent_name, 'error': str(e)})}\n\n"
+            logger.error(f"Agent '{agent_name}' failed: {e}", exc_info=True)
+            yield _sse({"type": "error", "agent": agent_name, "error": str(e)})
             break
-        
-        # Check if critic wants revision
+
+        # Revision loop — max 2 passes total (iteration is tracked in state)
         if agent_name == "critic" and state.get("needs_revision", False):
-            yield f"data: {json.dumps({'type': 'status', 'agent': 'revision', 'message': '🔄 Revising draft based on feedback...'})}\n\n"
-            
-            # Run writer again
-            result = await loop.run_in_executor(None, writer_node, state)
-            state.update(result)
-            yield f"data: {json.dumps({'type': 'agent_done', 'agent': 'writer_revision', 'result': {'draft_paper': state['draft_paper'][:500]}})}\n\n"
-            
-            # Run critic again
-            result = await loop.run_in_executor(None, critic_node, state)
-            state.update(result)
-            yield f"data: {json.dumps({'type': 'agent_done', 'agent': 'critic_revision', 'result': {'review': state['review'], 'review_score': state['review_score']}})}\n\n"
-    
-    # Send final complete result
-    final = {
+            yield _sse({"type": "status", "agent": "revision",
+                        "message": "Revising draft based on critic feedback..."})
+            try:
+                result = await _run_agent(writer_node, state)
+                state = _merge_state(state, result)
+                yield _sse({"type": "agent_done", "agent": "writer_revision"})
+
+                result = await _run_agent(critic_node, state)
+                state = _merge_state(state, result)
+                yield _sse({"type": "agent_done", "agent": "critic_revision",
+                            "score": state.get("review_score", 0)})
+            except Exception as e:
+                logger.error(f"Revision loop failed: {e}", exc_info=True)
+                yield _sse({"type": "error", "agent": "revision", "error": str(e)})
+
+    # Final complete payload
+    yield _sse({
         "type": "complete",
         "topic": state["topic"],
         "papers": state.get("papers", []),
@@ -264,9 +292,8 @@ async def research_stream_generator(topic: str, question: str = None):
         "draft_paper": state.get("draft_paper", ""),
         "review": state.get("review", ""),
         "review_score": state.get("review_score", 0),
-        "agent_logs": state.get("agent_logs", [])
-    }
-    yield f"data: {json.dumps(final)}\n\n"
+        "agent_logs": state.get("agent_logs", []),
+    })
 
 
 # ========================
@@ -301,34 +328,38 @@ async def research_stream(request: ResearchRequest):
     )
 
 
-@app.post("/research/run")
-async def research_run(request: ResearchRequest):
-    """
-    Run the complete pipeline and return final result.
-    Simpler but no real-time updates.
-    """
-    state = build_initial_state(request.topic, request.specific_question)
-    
-    agents = [search_node, reader_node, analyst_node, 
-              experiment_node, codegen_node, writer_node, critic_node]
-    
-    loop = asyncio.get_event_loop()
-    for agent_fn in agents:
+async def _run_pipeline(topic: str, question: str = None) -> dict:
+    """Shared pipeline runner used by /research/run and /research/export."""
+    state = build_initial_state(topic, question)
+    agent_fns = [search_node, reader_node, analyst_node,
+                 experiment_node, codegen_node, writer_node, critic_node]
+
+    for agent_fn in agent_fns:
         try:
-            result = await loop.run_in_executor(None, agent_fn, state)
-            state.update(result)
+            result = await _run_agent(agent_fn, state)
+            state = _merge_state(state, result)
         except Exception as e:
+            logger.error(f"Pipeline agent failed: {e}", exc_info=True)
             state["error"] = str(e)
             break
-    
-    # Handle revision loop
+
     if state.get("needs_revision", False):
-        result = await loop.run_in_executor(None, writer_node, state)
-        state.update(result)
-        result = await loop.run_in_executor(None, critic_node, state)
-        state.update(result)
-    
+        try:
+            result = await _run_agent(writer_node, state)
+            state = _merge_state(state, result)
+            result = await _run_agent(critic_node, state)
+            state = _merge_state(state, result)
+        except Exception as e:
+            logger.error(f"Revision loop failed: {e}", exc_info=True)
+
     return state
+
+
+@app.post("/research/run")
+async def research_run(request: ResearchRequest):
+    """Run the complete pipeline and return final result (no streaming)."""
+    logger.info(f"Blocking research started: '{request.topic}'")
+    return await _run_pipeline(request.topic, request.specific_question)
 
 
 @app.post("/search")
@@ -384,26 +415,7 @@ async def export_results(request: ResearchRequest):
     Suitable for saving to disk or feeding into downstream tools.
     """
     logger.info(f"Export research requested: '{request.topic}'")
-    state = build_initial_state(request.topic, request.specific_question)
-
-    agents = [search_node, reader_node, analyst_node,
-              experiment_node, codegen_node, writer_node, critic_node]
-
-    loop = asyncio.get_event_loop()
-    for agent_fn in agents:
-        try:
-            result = await loop.run_in_executor(None, agent_fn, state)
-            state.update(result)
-        except Exception as e:
-            state["error"] = str(e)
-            logger.error(f"Agent failed during export: {e}")
-            break
-
-    if state.get("needs_revision", False):
-        result = await loop.run_in_executor(None, writer_node, state)
-        state.update(result)
-        result = await loop.run_in_executor(None, critic_node, state)
-        state.update(result)
+    state = await _run_pipeline(request.topic, request.specific_question)
 
     export = {
         "metadata": {
@@ -411,6 +423,7 @@ async def export_results(request: ResearchRequest):
             "papers_found": len(state.get("papers", [])),
             "quality_score": state.get("review_score", 0),
             "revision_triggered": state.get("iteration", 0) > 0,
+            "error": state.get("error"),
         },
         "papers": state.get("papers", []),
         "literature_review": state.get("literature_review", ""),
@@ -425,7 +438,7 @@ async def export_results(request: ResearchRequest):
 
     return JSONResponse(
         content=export,
-        headers={"Content-Disposition": f'attachment; filename="research_export.json"'}
+        headers={"Content-Disposition": 'attachment; filename="research_export.json"'},
     )
 
 

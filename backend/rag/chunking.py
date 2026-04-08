@@ -31,13 +31,16 @@ def chunk_paper(
     Returns:
         List of chunk dictionaries with text + metadata
     """
+    if not text or not text.strip():
+        return []
+
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
         separators=["\n\n", "\n", ". ", " ", ""],
-        length_function=len
+        length_function=len,
     )
-    
+
     raw_chunks = splitter.split_text(text)
     
     chunks = []
@@ -68,11 +71,20 @@ def prepare_paper_for_rag(paper: dict) -> list[dict]:
     """
     # Build full text from available fields
     text_parts = []
-    
-    text_parts.append(f"Title: {paper['title']}")
-    text_parts.append(f"Authors: {', '.join(paper['authors'])}")
-    text_parts.append(f"Published: {paper['published']}")
-    text_parts.append(f"Abstract: {paper['abstract']}")
+
+    title = paper.get("title", "").strip()
+    authors = paper.get("authors", [])
+    published = paper.get("published", "")
+    abstract = paper.get("abstract", "").strip()
+
+    if title:
+        text_parts.append(f"Title: {title}")
+    if authors:
+        text_parts.append(f"Authors: {', '.join(str(a) for a in authors)}")
+    if published:
+        text_parts.append(f"Published: {published}")
+    if abstract:
+        text_parts.append(f"Abstract: {abstract}")
     
     full_text = "\n\n".join(text_parts)
     

@@ -73,11 +73,16 @@ class ResearchVectorStore:
         metadatas = []
         
         for chunk in chunks:
-            # Create unique ID: paperID_chunkIndex
-            chunk_id = f"{chunk['metadata']['paper_id']}_chunk_{chunk['metadata']['chunk_index']}"
+            meta = dict(chunk.get("metadata", {}))
+            # ChromaDB requires at least one metadata key
+            if not meta:
+                meta = {"source": "unknown"}
+            paper_id = meta.get("paper_id", "unknown")
+            chunk_index = meta.get("chunk_index", 0)
+            chunk_id = f"{paper_id}_chunk_{chunk_index}"
             ids.append(chunk_id)
-            documents.append(chunk["text"])
-            metadatas.append(chunk["metadata"])
+            documents.append(chunk.get("text", "") or "")
+            metadatas.append(meta)
         
         # Upsert = add if new, update if exists
         self.collection.upsert(
@@ -134,10 +139,11 @@ class ResearchVectorStore:
     
     def get_stats(self) -> dict:
         """Get vector store statistics."""
+        paper_ids = self.get_paper_ids()
         return {
             "total_chunks": self.collection.count(),
-            "unique_papers": len(self.get_paper_ids()),
-            "paper_ids": self.get_paper_ids()
+            "unique_papers": len(paper_ids),
+            "paper_ids": paper_ids,
         }
     
     def clear(self):

@@ -108,9 +108,9 @@ def analyst_node(state: ResearchState) -> dict:
         gaps = analysis.get("gaps", [])
         findings = analysis.get("key_findings", [])
         contradictions = analysis.get("contradictions", [])
-    except (json.JSONDecodeError, KeyError):
-        # Fallback: treat entire response as gap analysis
-        gaps = [response.content[:500]]
+    except (json.JSONDecodeError, KeyError, ValueError):
+        # Fallback: treat entire response as a single gap entry
+        gaps = [response.content[:500]] if response.content else ["Analysis unavailable"]
         findings = []
         contradictions = []
     

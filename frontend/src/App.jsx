@@ -97,7 +97,14 @@ export default function App() {
   const [showExplain, setShowExplain] = useState(false);
   const [activeAgent, setActiveAgent] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [history, setHistory] = useState([]);
+  const [history, setHistory] = useState(() => {
+    try {
+      const saved = localStorage.getItem("rsai-history");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [activeHistoryId, setActiveHistoryId] = useState(null);
 
   // ── Theme ─────────────────────────────────────────────────────
@@ -111,6 +118,23 @@ export default function App() {
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
     localStorage.setItem("rsai-theme", isDark ? "dark" : "light");
   }, [isDark]);
+
+  // Persist history (store only completed entries with results to avoid bloat)
+  useEffect(() => {
+    try {
+      const toSave = history.map(h => ({
+        id: h.id,
+        topic: h.topic,
+        timestamp: h.timestamp,
+        status: h.status,
+        // Only persist results for completed entries; keep last 20
+        results: h.status === "complete" ? h.results : null,
+      })).slice(0, 20);
+      localStorage.setItem("rsai-history", JSON.stringify(toSave));
+    } catch {
+      // localStorage might be full — fail silently
+    }
+  }, [history]);
 
   const toggleTheme = useCallback(() => setIsDark(d => !d), []);
 

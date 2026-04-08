@@ -1,15 +1,29 @@
+# ── LLM / Agent Framework ─────────────────────────────────────────────────────
 langchain
 langchain-community
 langchain-text-splitters
 langchain-groq
 langgraph
+groq
+
+# ── RAG / Vector Store ─────────────────────────────────────────────────────────
 chromadb
 sentence-transformers
+
+# ── API / Server ───────────────────────────────────────────────────────────────
 fastapi
-uvicorn
+uvicorn[standard]
+python-dotenv
+
+# ── Data / Search ──────────────────────────────────────────────────────────────
 arxiv
 pypdf
 requests
-python-dotenv
-groq
+httpx
+
+# ── Windows compatibility ──────────────────────────────────────────────────────
 python-certifi-win32
+
+# ── Testing ───────────────────────────────────────────────────────────────────
+pytest
+pytest-asyncio

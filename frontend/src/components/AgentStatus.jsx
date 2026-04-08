@@ -29,7 +29,21 @@ function AgentIcon({ agentKey }) {
   );
 }
 
+import { useState, useEffect } from "react";
+
 export default function AgentStatus({ updates, topic, activeAgent }) {
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(() => setElapsed(s => s + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const formatElapsed = (s) => {
+    if (s < 60) return `${s}s`;
+    return `${Math.floor(s / 60)}m ${s % 60}s`;
+  };
+
   const doneAgents = updates.filter((u) => u.status === "done").map((u) => u.agent);
   const progress = Math.round((doneAgents.length / ALL_AGENTS.length) * 100);
 
@@ -58,6 +72,9 @@ export default function AgentStatus({ updates, topic, activeAgent }) {
         >
           Researching
         </h2>
+        <p className="text-[11px] mb-2" style={{ color: "var(--text-muted)", fontFamily: "'JetBrains Mono', monospace" }}>
+          {formatElapsed(elapsed)} elapsed
+        </p>
         <p
           style={{
             background: "rgba(91,141,246,0.08)",

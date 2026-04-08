@@ -108,7 +108,8 @@ def critic_node(state: ResearchState) -> dict:
             content = content.rsplit("```", 1)[0]
         
         review_data = json.loads(content)
-        score = review_data.get("overall_score", 5)
+        score = int(round(float(review_data.get("overall_score", 5))))
+        score = max(1, min(10, score))  # clamp 1–10
         verdict = review_data.get("verdict", "revise")
         feedback = review_data.get("feedback", "")
         strengths = review_data.get("strengths", [])

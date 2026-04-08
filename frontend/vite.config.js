@@ -24,8 +24,19 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:8000',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, '')
-      }
-    }
-  }
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+    },
+  },
+  build: {
+    chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("react-syntax-highlighter")) return "syntax-highlighter";
+          if (id.includes("react-dom") || id.includes("/react/")) return "react-vendor";
+        },
+      },
+    },
+  },
 })
